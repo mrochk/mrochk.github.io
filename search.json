@@ -32,7 +32,7 @@
     "href": "blog/sinkhorn.html",
     "title": "Sinkhorn Attention",
     "section": "",
-    "text": "Sources:\n\nhttps://arxiv.org/abs/2110.11773\n\n\n[Part 1] The Sinkhorn Algorithm (for Optimal Transport)\n\n\n[Part 2] Sinkhorn Attention (Sinkformers)\n\n\n[Part 3] Simplifying and Speeding it up"
+    "text": "Sources:\n\nhttps://arxiv.org/abs/2110.11773\n\n\nThe Sinkhorn Algorithm (for Optimal Transport)\n\n\nSinkhorn Attention (Sinkformers)\n\n\nSimplifying and Speeding it up"
   },
   {
     "objectID": "blog/muon.html",
