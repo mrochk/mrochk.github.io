@@ -2,24 +2,21 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.9.38">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Maxime Rochkoulets">
 
-<title>Six Easy Pieces (Richard Feynman) – Maxime Rochkoulets</title>
+<title>Sinkhorn Attention – Maxime Rochkoulets</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -39,10 +36,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6bcff8a0361b4baca83fe3591404289e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-fd889a6301c7a891485ff2931766d4aa.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
@@ -84,12 +81,16 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../reading.html"> 
-<span class="menu-text">Reading List</span></a>
+    <a class="nav-link" href="../blog.html"> 
+<span class="menu-text">Blog</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../contact.html"> 
 <span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../resources/resume.pdf"> 
+<span class="menu-text">CV</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -102,15 +103,23 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#part-1.-the-sinkhorn-algorithm-for-optimal-transport" id="toc-part-1.-the-sinkhorn-algorithm-for-optimal-transport" class="nav-link active" data-scroll-target="#part-1.-the-sinkhorn-algorithm-for-optimal-transport">Part 1. The Sinkhorn Algorithm (for Optimal Transport)</a></li>
+  <li><a href="#part-2.-sinkhorn-attention-sinkformers" id="toc-part-2.-sinkhorn-attention-sinkformers" class="nav-link" data-scroll-target="#part-2.-sinkhorn-attention-sinkformers">Part 2. Sinkhorn Attention (Sinkformers)</a></li>
+  <li><a href="#part-3.-simplifying-and-speeding-it-up" id="toc-part-3.-simplifying-and-speeding-it-up" class="nav-link" data-scroll-target="#part-3.-simplifying-and-speeding-it-up">Part 3. Simplifying and Speeding it up</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Six Easy Pieces (Richard Feynman)</h1>
+<h1 class="title">Sinkhorn Attention</h1>
 </div>
 
 
@@ -133,10 +142,21 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><img src="../images/feynman.jpg" width="150" border="3"></p>
-<p>I am basically illiterate in physics, so this is my attempt to grasp some basic concepts. Might give some reviews as I read the book.</p>
+<p>Sources:</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2110.11773">https://arxiv.org/abs/2110.11773</a></li>
+</ul>
+<section id="part-1.-the-sinkhorn-algorithm-for-optimal-transport" class="level1">
+<h1>Part 1. The Sinkhorn Algorithm (for Optimal Transport)</h1>
+</section>
+<section id="part-2.-sinkhorn-attention-sinkformers" class="level1">
+<h1>Part 2. Sinkhorn Attention (Sinkformers)</h1>
+</section>
+<section id="part-3.-simplifying-and-speeding-it-up" class="level1">
+<h1>Part 3. Simplifying and Speeding it up</h1>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
