@@ -346,14 +346,14 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 <img src="../images/reg.png" width="60%">
 </center>
 <p>Seems like it worked well.</p>
-<p>Let us sumzarize what our <em>full</em> entropy-regularized objective now looks like <span class="math display">\[
+<p>Let us summarize what our entropy-regularized problem now looks like <span class="math display">\[
 \begin{gathered}
-\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})} \quad \text{subject to}\\
+\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} \cdot P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})} \quad \text{subject to}\\
 \mathbf{P} \geq 0, \\
 \forall i: \sum_j P_{ij} = x_i, \\
 \forall i: \sum_j P_{ji} = y_i. \\
 \end{gathered}
-\]</span></p>
+\]</span> where the vectors <span class="math inline">\(\mathbf{x}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> are now also normalized (since <span class="math inline">\(\mathbf{P}\)</span> is normalized).</p>
 </section>
 <section id="the-sinkhorn-algorithm" class="level3">
 <h3 class="anchored" data-anchor-id="the-sinkhorn-algorithm">The Sinkhorn algorithm</h3>
