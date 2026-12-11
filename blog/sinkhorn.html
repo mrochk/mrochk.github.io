@@ -307,7 +307,7 @@ p^*_{c=4} = \frac{1}{2} (p^*_{c &lt; 4} + p^*_{c &gt; 4}) = \frac{1}{2}(4 + 0) =
 \]</span> and <span class="math inline">\(\bar{P}_{ij}\)</span> should be read as the joint probability <span class="math inline">\(\mathbb{P}(\text{start at } i \land \text{ end at } j)\)</span>.</p>
 <p>From now on we will just assume that <span class="math inline">\(\mathbf{P}\)</span> is always normalized.</p>
 <p>The entropy is computed as <span class="math display">\[
-H[\mathbf{P}] = -\sum_{ij} P_{ij} \log(P_{ij}).
+H[\mathbf{P}] = -\sum_{ij} P_{ij} \cdot \log(P_{ij}).
 \]</span></p>
 <p>We will add this term in our objective, but let’s first get some intuition about what kind of plans it will reward or penalize. Let’s compute it for our optimal plan (<span class="math inline">\(p=4\)</span>) and for <span class="math inline">\(p=2\)</span>.</p>
 <p>For <span class="math inline">\(\mathbf{P}^* = \mathbf{P}_{p=4}\)</span> we have <span class="math display">\[
@@ -346,7 +346,7 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 </center>
 <p>Seems like it worked well.</p>
 <p>Let’s look again at what our objective looks like <span class="math display">\[
-\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \epsilon \sum_{ij}{P_{ij} \log(P_{ij})}
+\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})}
 \]</span></p>
 </section>
 </section>
