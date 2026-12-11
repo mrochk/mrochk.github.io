@@ -172,13 +172,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-sinkhorn-algorithm-for-optimal-transport" id="toc-the-sinkhorn-algorithm-for-optimal-transport" class="nav-link active" data-scroll-target="#the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn Algorithm (for Optimal Transport)</a>
+  <li><a href="#the-sinkhorn-algorithm-for-optimal-transport" id="toc-the-sinkhorn-algorithm-for-optimal-transport" class="nav-link active" data-scroll-target="#the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn algorithm (for optimal transport)</a>
   <ul class="collapse">
-  <li><a href="#optimal-transport" id="toc-optimal-transport" class="nav-link" data-scroll-target="#optimal-transport">Optimal Transport</a></li>
-  <li><a href="#entropy-regularization" id="toc-entropy-regularization" class="nav-link" data-scroll-target="#entropy-regularization">Entropy Regularization</a></li>
+  <li><a href="#optimal-transport" id="toc-optimal-transport" class="nav-link" data-scroll-target="#optimal-transport">Optimal transport</a></li>
+  <li><a href="#entropy-regularization" id="toc-entropy-regularization" class="nav-link" data-scroll-target="#entropy-regularization">Entropy regularization</a></li>
   </ul></li>
-  <li><a href="#todo-relation-to-thermodynamics" id="toc-todo-relation-to-thermodynamics" class="nav-link" data-scroll-target="#todo-relation-to-thermodynamics">TODO: Relation to Thermodynamics</a></li>
-  <li><a href="#todo-sinkhorn-attention-sinkformers" id="toc-todo-sinkhorn-attention-sinkformers" class="nav-link" data-scroll-target="#todo-sinkhorn-attention-sinkformers">TODO: Sinkhorn Attention (Sinkformers)</a></li>
+  <li><a href="#todo-relation-to-thermodynamics" id="toc-todo-relation-to-thermodynamics" class="nav-link" data-scroll-target="#todo-relation-to-thermodynamics">TODO: Relation to thermodynamics</a></li>
+  <li><a href="#todo-sinkhorn-attention" id="toc-todo-sinkhorn-attention" class="nav-link" data-scroll-target="#todo-sinkhorn-attention">TODO: Sinkhorn attention</a></li>
   </ul>
 </nav>
     </div>
@@ -215,12 +215,12 @@ window.Quarto = {
 <li><a href="https://arxiv.org/abs/2110.11773">https://arxiv.org/abs/2110.11773</a></li>
 </ul>
 <section id="the-sinkhorn-algorithm-for-optimal-transport" class="level2">
-<h2 class="anchored" data-anchor-id="the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn Algorithm (for Optimal Transport)</h2>
+<h2 class="anchored" data-anchor-id="the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn algorithm (for optimal transport)</h2>
 <p>Let’s start by explaining what the Sinkhorn algorithm is, and what problem does it solve.</p>
 <p>If you search online, you’ll find two common descriptions of this algorithm, the first is that it solves the problem of <em>entropy regularized optimal transport</em>, the second is that <em>it convert any positive matrix to a doubly stochastic matrix</em>.</p>
 <p>Let’s focus on the first one, and we will see that the second description is just a special case.</p>
 <section id="optimal-transport" class="level3">
-<h3 class="anchored" data-anchor-id="optimal-transport">Optimal Transport</h3>
+<h3 class="anchored" data-anchor-id="optimal-transport">Optimal transport</h3>
 <p>Optimal transport is the problem of finding the most cost-efficient way of moving stuff given certain constraints.</p>
 <p>Let’s consider a simple <span class="math inline">\(2 \times 2\)</span> case.</p>
 <p>We have 2 start positions with initial quantities 4 and 6, respectively.</p>
@@ -266,7 +266,7 @@ window.Quarto = {
 \]</span></p>
 </section>
 <section id="entropy-regularization" class="level3">
-<h3 class="anchored" data-anchor-id="entropy-regularization">Entropy Regularization</h3>
+<h3 class="anchored" data-anchor-id="entropy-regularization">Entropy regularization</h3>
 <p>To understand why the <em>entropy regularized</em> part is required in <em>entropy regularized optimal transport</em>, let’s write our cost function in terms of <span class="math inline">\(p = P_{11}\)</span>.</p>
 <p>Let us first understand what is the range of values that <span class="math inline">\(p\)</span> can take (still in the context of our simple example). If, we write <span class="math display">\[
 \mathbf{P} = \begin{bmatrix}
@@ -351,10 +351,10 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 </section>
 </section>
 <section id="todo-relation-to-thermodynamics" class="level2">
-<h2 class="anchored" data-anchor-id="todo-relation-to-thermodynamics">TODO: Relation to Thermodynamics</h2>
+<h2 class="anchored" data-anchor-id="todo-relation-to-thermodynamics">TODO: Relation to thermodynamics</h2>
 </section>
-<section id="todo-sinkhorn-attention-sinkformers" class="level2">
-<h2 class="anchored" data-anchor-id="todo-sinkhorn-attention-sinkformers">TODO: Sinkhorn Attention (Sinkformers)</h2>
+<section id="todo-sinkhorn-attention" class="level2">
+<h2 class="anchored" data-anchor-id="todo-sinkhorn-attention">TODO: Sinkhorn attention</h2>
 
 
 </section>
