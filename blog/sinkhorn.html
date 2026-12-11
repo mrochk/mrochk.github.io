@@ -24,6 +24,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -56,6 +91,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
@@ -108,9 +172,13 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-sinkhorn-algorithm-for-optimal-transport" id="toc-the-sinkhorn-algorithm-for-optimal-transport" class="nav-link active" data-scroll-target="#the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn Algorithm (for Optimal Transport)</a></li>
-  <li><a href="#sinkhorn-attention-sinkformers" id="toc-sinkhorn-attention-sinkformers" class="nav-link" data-scroll-target="#sinkhorn-attention-sinkformers">Sinkhorn Attention (Sinkformers)</a></li>
-  <li><a href="#simplifying-and-speeding-it-up" id="toc-simplifying-and-speeding-it-up" class="nav-link" data-scroll-target="#simplifying-and-speeding-it-up">Simplifying and Speeding it up</a></li>
+  <li><a href="#the-sinkhorn-algorithm-for-optimal-transport" id="toc-the-sinkhorn-algorithm-for-optimal-transport" class="nav-link active" data-scroll-target="#the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn Algorithm (for Optimal Transport)</a>
+  <ul class="collapse">
+  <li><a href="#optimal-transport" id="toc-optimal-transport" class="nav-link" data-scroll-target="#optimal-transport">Optimal Transport</a></li>
+  <li><a href="#entropy-regularization" id="toc-entropy-regularization" class="nav-link" data-scroll-target="#entropy-regularization">Entropy Regularization</a></li>
+  </ul></li>
+  <li><a href="#todo-relation-to-thermodynamics" id="toc-todo-relation-to-thermodynamics" class="nav-link" data-scroll-target="#todo-relation-to-thermodynamics">TODO: Relation to Thermodynamics</a></li>
+  <li><a href="#todo-sinkhorn-attention-sinkformers" id="toc-todo-sinkhorn-attention-sinkformers" class="nav-link" data-scroll-target="#todo-sinkhorn-attention-sinkformers">TODO: Sinkhorn Attention (Sinkformers)</a></li>
   </ul>
 </nav>
     </div>
@@ -146,14 +214,147 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><a href="https://arxiv.org/abs/2110.11773">https://arxiv.org/abs/2110.11773</a></li>
 </ul>
-<section id="the-sinkhorn-algorithm-for-optimal-transport" class="level1">
-<h1>The Sinkhorn Algorithm (for Optimal Transport)</h1>
+<section id="the-sinkhorn-algorithm-for-optimal-transport" class="level2">
+<h2 class="anchored" data-anchor-id="the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn Algorithm (for Optimal Transport)</h2>
+<p>Let’s start by explaining what the Sinkhorn algorithm is, and what problem does it solve.</p>
+<p>If you search online, you’ll find two common descriptions of this algorithm, the first is that it solves the problem of <em>entropy regularized optimal transport</em>, the second is that <em>it convert any positive matrix to a doubly stochastic matrix</em>.</p>
+<p>Let’s focus on the first one, and we will see that the second description is just a special case.</p>
+<section id="optimal-transport" class="level3">
+<h3 class="anchored" data-anchor-id="optimal-transport">Optimal Transport</h3>
+<p>Optimal transport is the problem of finding the most cost-efficient way of moving stuff given certain constraints.</p>
+<p>Let’s consider a simple <span class="math inline">\(2 \times 2\)</span> case.</p>
+<p>We have 2 start positions with initial quantities 4 and 6, respectively.</p>
+<p>Let’s put them into a vector <span class="math inline">\(\mathbf{x} = \begin{bmatrix} 4, 6 \end{bmatrix}^T\)</span> (the supply).</p>
+<p>We also have two destinations with demand 5 and 5, respectively.</p>
+<p>We also group them into a vector <span class="math inline">\(\mathbf{y} = \begin{bmatrix} 5, 5 \end{bmatrix}^T\)</span> (the demand).</p>
+<p>The final ingredient we need is a <em>cost matrix</em> <span class="math inline">\(\mathbf{C} \in \mathbb{R}^{2 \times 2}_{\geq 0}\)</span>, this is what tells us how much it costs to move one unit from A to B.</p>
+<p>For example assume <span class="math display">\[
+\mathbf{C} =
+\begin{bmatrix}
+1 &amp; 3\\
+2 &amp; 1
+\end{bmatrix}
+\]</span> this means that moving one unit from start position 1 to destination 2 costs 3, because <span class="math inline">\(C_{1 2} = 3\)</span>.</p>
+<p>Optimal transport aims to find a transport <em>plan</em> <span class="math inline">\(\mathbf{P}\)</span> such that the total cost is minimized, and where <span class="math inline">\(P_{ij}\)</span> is th quantity we move from position <span class="math inline">\(i\)</span> to destination <span class="math inline">\(j\)</span>.</p>
+<p>To measure the total cost we can just simply multiply the cost of moving one unit from A <span class="math inline">\(\to\)</span> B by how many units we moved, so <span class="math display">\[
+\operatorname{cost}(\mathbf{C}, \mathbf{P}) = \sum_i\sum_j C_{ij}T_{ij}.
+\]</span></p>
+<p>Okay, we want to minimize this objective, but we need to put some constraints on <span class="math inline">\(\mathbf{P}\)</span>. What are they?</p>
+<p>Well first, we can not move negative quantities, so <span class="math inline">\(\mathbf{P} \geq 0\)</span> must hold.</p>
+<p>The second is that after we apply our transport plan, the destinations should have received the requested quantities (we assume that the problem is well-posed of course), so <span class="math display">\[P_{11} + P_{21} = y_1,\]</span> <span class="math display">\[P_{12} + P_{22} = y_2.\]</span></p>
+<p>More generally, we can write <span class="math display">\[
+\forall i: \sum_j P_{ji} = y_i.
+\]</span></p>
+<p>Finally, the <span class="math inline">\(i\)</span>-th starting point can not provide more than <span class="math inline">\(x_i\)</span> units, so we have <span class="math display">\[P_{11} + P_{12} \leq x_1,\]</span> <span class="math display">\[P_{21} + P_{22} \leq x_2.\]</span></p>
+<p>Here we will assume that supply = demand always holds, so we can simplify with strict equalities <span class="math display">\[
+\forall i: \sum_j P_{ij} = x_i.
+\]</span></p>
+<p>To summarize, we can write our optimization problem as <span class="math display">\[
+\begin{gathered}
+\min_{\mathbf{P}} \; \operatorname{cost}(\mathbf{C}, \mathbf{P}) \quad \text{subject to} \\
+\mathbf{P} \geq 0,\\
+\forall i: \sum_j P_{ij} = x_i,\\
+\forall i: \sum_j P_{ji} = y_i.\\
+\end{gathered}
+\]</span></p>
+<p>For our simple example, the solution is <span class="math display">\[
+\mathbf{P}^* =
+\begin{bmatrix}
+4 &amp; 0\\
+1 &amp; 5\\
+\end{bmatrix}.
+\]</span></p>
 </section>
-<section id="sinkhorn-attention-sinkformers" class="level1">
-<h1>Sinkhorn Attention (Sinkformers)</h1>
+<section id="entropy-regularization" class="level3">
+<h3 class="anchored" data-anchor-id="entropy-regularization">Entropy Regularization</h3>
+<p>To understand why the <em>entropy regularized</em> part is required in <em>entropy regularized optimal transport</em>, let’s write our cost function in terms of <span class="math inline">\(p = P_{11}\)</span>.</p>
+<p>Let us first understand what is the range of values that <span class="math inline">\(p\)</span> can take (still in the context of our simple example). If, we write <span class="math display">\[
+\mathbf{P} = \begin{bmatrix}
+p &amp; 4-p \\
+5-p &amp; 1+p
+\end{bmatrix},
+\]</span> we can see that <span class="math inline">\(p \in [0, 4]\)</span> must hold.</p>
+<p>The cost function can be written in terms of <span class="math inline">\(p\)</span> as <span class="math display">\[
+\operatorname{cost}(p) = p + 3(4-p) + 2(5-p) + 1 + p = 23 - 3p,
+\]</span> giving us the optimization problem <span class="math display">\[
+\min_{p \in [0, 4]} \; \operatorname{cost}(p),
+\]</span> where it is easy to see that <span class="math inline">\(p = 4\)</span> is optimal.</p>
+<p>Now let’s write this also as a function of the cost <span class="math inline">\(c = C_{11}\)</span> <span class="math display">\[
+\operatorname{cost}(c, p) = cp + 3(4-p) + 2(5-p) + 1 + p = 23 - p(c - 4),
+\]</span> and plot the optimal <span class="math inline">\(p\)</span> and a function of <span class="math inline">\(c\)</span>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">1_000</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> np.linspace(<span class="dv">1</span>, <span class="dv">7</span>, N)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">4</span>, N)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cost  <span class="op">=</span> <span class="kw">lambda</span> c, p: <span class="dv">23</span> <span class="op">+</span> p<span class="op">*</span>(c<span class="op">-</span><span class="dv">4</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>solve <span class="op">=</span> <span class="kw">lambda</span> c: p[np.argmin(partial(cost, c<span class="op">=</span>c)(p<span class="op">=</span>p))]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> <span class="bu">list</span>(<span class="bu">map</span>(solve, c))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>plt.plot(c, values)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<center>
+<img src="../images/step.png" width="60%">
+</center>
+<p>A step function—does not look very smooth right—and what is the optimal <span class="math inline">\(p\)</span> at <span class="math inline">\(c = 4\)</span>?</p>
+<p>Well <span class="math inline">\(p\)</span> can be anything (since it does not impact the cost) so there are infinitely many solutions.</p>
+<p>For the use-case we want to explore in this blog post (use this inside a neural network) this is quite inconvenient, because the derivative of a step function is not really nice (not at all) for gradient-based training.</p>
+<p>What is an intuitive value that we would expect <span class="math inline">\(p\)</span> to take when <span class="math inline">\(c=4\)</span>? Probably <span class="math display">\[
+p^*_{c=4} = \frac{1}{2} (p^*_{c &lt; 4} + p^*_{c &gt; 4}) = \frac{1}{2}(4 + 0) = 2,
+\]</span> and we will see that this is indeed what we will get with <em>entropy regularization</em>.</p>
+<p>It really is as simple as it sounds: add as regularization term the entropy of the plan.</p>
+<p>First we need to treat <span class="math inline">\(\mathbf{P}\)</span> as a distribution, so we normalize it by dividing by its total mass <span class="math display">\[
+\bar{\mathbf{P}} = \frac{\mathbf{P}}{\sum_{ij} P_{ij}},
+\]</span> and <span class="math inline">\(\bar{P}_{ij}\)</span> should be read as the joint probability <span class="math inline">\(\mathbb{P}(\text{start at } i \land \text{ end at } j)\)</span>.</p>
+<p>From now on we will just assume that <span class="math inline">\(\mathbf{P}\)</span> is always normalized.</p>
+<p>The entropy is computed as <span class="math display">\[
+H[\mathbf{P}] = -\sum_{ij} P_{ij} \log(P_{ij}).
+\]</span></p>
+<p>We will add this term in our objective, but let’s first get some intuition about what kind of plans it will reward or penalize. Let’s compute it for our optimal plan (<span class="math inline">\(p=4\)</span>) and for <span class="math inline">\(p=2\)</span>.</p>
+<p>For <span class="math inline">\(\mathbf{P}^* = \mathbf{P}_{p=4}\)</span> we have <span class="math display">\[
+H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
+\]</span> and for <span class="math inline">\(\mathbf{P}_{p=2}\)</span> <span class="math display">\[
+\mathbf{P}_{p=2} =
+\begin{bmatrix}
+2 &amp; 2\\
+3 &amp; 3\\
+\end{bmatrix} \quad \text{and} \quad H[\mathbf{P}_{p=2}] \approx 1.37.
+\]</span></p>
+<p>The reason the second plan has a higher entropy is that it is more “spread out”. So it less optimal but more dense.</p>
+<p>If we rewrite our objective as <span class="math display">\[
+\min_{\mathbf{P}} \;\; \operatorname{cost}(\mathbf{C}, \mathbf{P}) - \eps H[\mathbf{P}] \quad \text{subject to ...},
+\]</span> we see that <span class="math inline">\(\eps \in \mathbb{R}_{\geq 0}\)</span> controls the tradeoff between optimal-but-sparse/suboptimal-but-dense.</p>
+<p>Recall that the goal was to make our step function more smooth, so let’s see what it looks like now</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">1_000</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> np.linspace(<span class="dv">1</span>, <span class="dv">7</span>, N)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="fl">0.4</span>, N) <span class="co"># normalized</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plan(ps): <span class="cf">return</span> np.array([[[p, <span class="fl">0.4</span> <span class="op">-</span> p], [<span class="fl">0.5</span> <span class="op">-</span> p, <span class="fl">0.1</span> <span class="op">+</span> p]] <span class="cf">for</span> p <span class="kw">in</span> ps])</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entropy(P): <span class="cf">return</span> <span class="op">-</span>xlogy(P, P).<span class="bu">sum</span>(axis<span class="op">=</span>(<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> <span class="kw">lambda</span> c, p: <span class="fl">2.3</span> <span class="op">+</span> (c <span class="op">-</span> <span class="dv">4</span>) <span class="op">*</span> p</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>cost_reg <span class="op">=</span> <span class="kw">lambda</span> c, p, eps: cost(c, p) <span class="op">-</span> eps <span class="op">*</span> entropy(plan(p))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>solve <span class="op">=</span> <span class="kw">lambda</span> c: p[np.argmin(cost(c, p))]</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>solve_reg <span class="op">=</span> <span class="kw">lambda</span> c, eps: p[np.argmin(cost_reg(c, p, eps))]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>plt.plot(c, [solve(ci) <span class="cf">for</span> ci <span class="kw">in</span> c])</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>plt.plot(c, [solve_reg(ci, eps<span class="op">=</span><span class="fl">0.1</span>) <span class="cf">for</span> ci <span class="kw">in</span> c])</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>plt.plot(c, [solve_reg(ci, eps<span class="op">=</span><span class="fl">0.5</span>) <span class="cf">for</span> ci <span class="kw">in</span> c])</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>plt.plot(c, [solve_reg(ci, eps<span class="op">=</span><span class="fl">1.0</span>) <span class="cf">for</span> ci <span class="kw">in</span> c])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<center>
+<img src="../images/reg.png" width="60%">
+</center>
+<p>Seems like it worked well.</p>
+<p>Let’s look again at what our objective looks like <span class="math display">\[
+\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \eps \sum_{ij}{P_{ij} \log{P_{ij}}}
+\]</span></p>
 </section>
-<section id="simplifying-and-speeding-it-up" class="level1">
-<h1>Simplifying and Speeding it up</h1>
+</section>
+<section id="todo-relation-to-thermodynamics" class="level2">
+<h2 class="anchored" data-anchor-id="todo-relation-to-thermodynamics">TODO: Relation to Thermodynamics</h2>
+</section>
+<section id="todo-sinkhorn-attention-sinkformers" class="level2">
+<h2 class="anchored" data-anchor-id="todo-sinkhorn-attention-sinkformers">TODO: Sinkhorn Attention (Sinkformers)</h2>
 
 
 </section>
