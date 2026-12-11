@@ -346,17 +346,17 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 <img src="../images/reg.png" width="60%">
 </center>
 <p>Seems like it worked well.</p>
-<p>Let us summarize what our entropy-regularized problem now looks like <span class="math display">\[
+<p>Let us summarize what our entropy-regularized problem now looks like.</p>
+<p>Note that we can remove the <span class="math inline">\(\mathbf{P} \geq 0\)</span> constraint because of the log, we also assume that the plan is normalized, so for <span class="math inline">\(m\)</span> starting points and <span class="math inline">\(n\)</span> arrivals we have <span class="math display">\[
 \begin{gathered}
-\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} \cdot P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})}\\
+\min_{\mathbf{P} \in [0, 1]^{m \times n}} \; \sum_{ij}{C_{ij} \cdot P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})}\\
 \text{subject to} \quad \forall i: \sum_j P_{ij} = x_i \quad \forall i: \sum_j P_{ji} = y_i.
 \end{gathered}
-\]</span> where the vectors <span class="math inline">\(\mathbf{x}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> are now also normalized (since <span class="math inline">\(\mathbf{P}\)</span> is normalized).</p>
-<p>Note that we can remove the <span class="math inline">\(\mathbf{P} \geq 0\)</span> constraint because of the log. We assume <span class="math inline">\(\mathbf{P} \in [0, 1]^{m \times n}\)</span>.</p>
+\]</span> where the vectors <span class="math inline">\(\mathbf{x}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> are now also normalized.</p>
 </section>
 <section id="the-sinkhorn-algorithm" class="level3">
 <h3 class="anchored" data-anchor-id="the-sinkhorn-algorithm">The Sinkhorn algorithm</h3>
-<p>How do we solve the problem above? Well it does look very suited for Lagrange multipliers and this is indeed what we’ll use.</p>
+<p>How do we solve the problem above? Well it does look very suited for Lagrange multipliers, and this is indeed what we’ll use.</p>
 </section>
 </section>
 <section id="todo-relation-to-thermodynamics" class="level2">
