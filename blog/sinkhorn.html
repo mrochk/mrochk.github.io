@@ -321,8 +321,8 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 \]</span></p>
 <p>The reason the second plan has a higher entropy is that it is more “spread out”. So it less optimal but more dense.</p>
 <p>If we rewrite our objective as <span class="math display">\[
-\min_{\mathbf{P}} \;\; \operatorname{cost}(\mathbf{C}, \mathbf{P}) - \eps H[\mathbf{P}] \quad \text{subject to ...},
-\]</span> we see that <span class="math inline">\(\eps \in \mathbb{R}_{\geq 0}\)</span> controls the tradeoff between optimal-but-sparse/suboptimal-but-dense.</p>
+\min_{\mathbf{P}} \;\; \operatorname{cost}(\mathbf{C}, \mathbf{P}) - \epsilon H[\mathbf{P}] \quad \text{subject to ...},
+\]</span> we see that <span class="math inline">\(\epsilon \in \mathbb{R}_{\geq 0}\)</span> controls the tradeoff between optimal-but-sparse/suboptimal-but-dense.</p>
 <p>Recall that the goal was to make our step function more smooth, so let’s see what it looks like now</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">1_000</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> np.linspace(<span class="dv">1</span>, <span class="dv">7</span>, N)</span>
