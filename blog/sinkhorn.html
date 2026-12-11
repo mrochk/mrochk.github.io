@@ -345,8 +345,13 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 <img src="../images/reg.png" width="60%">
 </center>
 <p>Seems like it worked well.</p>
-<p>Let’s look again at what our objective looks like <span class="math display">\[
-\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})}
+<p>Let’s look again at what our full objective looks like <span class="math display">\[
+\begin{gathered}
+\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})} \qud \text{subject to}\\
+\mathbf{P} \geq 0, \\
+\forall i: \sum_j P_{ij} = x_i, \\
+\forall i: \sum_j P_{ji} = y_i. \\
+\end{gathered}
 \]</span></p>
 </section>
 </section>
