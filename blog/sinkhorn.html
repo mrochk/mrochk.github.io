@@ -176,6 +176,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#optimal-transport" id="toc-optimal-transport" class="nav-link" data-scroll-target="#optimal-transport">Optimal transport</a></li>
   <li><a href="#entropy-regularization" id="toc-entropy-regularization" class="nav-link" data-scroll-target="#entropy-regularization">Entropy regularization</a></li>
+  <li><a href="#the-sinkhorn-algorithm" id="toc-the-sinkhorn-algorithm" class="nav-link" data-scroll-target="#the-sinkhorn-algorithm">The Sinkhorn algorithm</a></li>
   </ul></li>
   <li><a href="#todo-relation-to-thermodynamics" id="toc-todo-relation-to-thermodynamics" class="nav-link" data-scroll-target="#todo-relation-to-thermodynamics">TODO: Relation to thermodynamics</a></li>
   <li><a href="#todo-sinkhorn-attention" id="toc-todo-sinkhorn-attention" class="nav-link" data-scroll-target="#todo-sinkhorn-attention">TODO: Sinkhorn attention</a></li>
@@ -345,14 +346,17 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 <img src="../images/reg.png" width="60%">
 </center>
 <p>Seems like it worked well.</p>
-<p>Let’s look again at what our full objective looks like <span class="math display">\[
+<p>Let us sumzarize what our <em>full</em> entropy-regularized objective now looks like <span class="math display">\[
 \begin{gathered}
-\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})} \qud \text{subject to}\\
+\min_{\mathbf{P}} \; \sum_{ij}{C_{ij} P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})} \quad \text{subject to}\\
 \mathbf{P} \geq 0, \\
 \forall i: \sum_j P_{ij} = x_i, \\
 \forall i: \sum_j P_{ji} = y_i. \\
 \end{gathered}
 \]</span></p>
+</section>
+<section id="the-sinkhorn-algorithm" class="level3">
+<h3 class="anchored" data-anchor-id="the-sinkhorn-algorithm">The Sinkhorn algorithm</h3>
 </section>
 </section>
 <section id="todo-relation-to-thermodynamics" class="level2">
