@@ -1,5 +1,5 @@
 ---
-title: "Enhanced Transformer with Rotary Position Embedding (RoPE)"
+title: "Rotary Positional Embeddings (RoPE)"
 author: Maxime Rochkoulets
 ---
 
@@ -37,7 +37,7 @@ where $\mathbf{p}_i$ is a vector generated deterministically (but it can also be
 
 ***
 
-The RoPE approach differs in two ways
+RoPE differs in two ways
 
 1) we use **relative position** (between $i$ and $j$) instead of absolute
 2) we **multiply** (rotate) the input vector rather than adding 

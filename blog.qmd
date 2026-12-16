@@ -4,6 +4,10 @@ title: "Blog (AI-Free Writing)"
 
 <br>
 
+## December 2026
+
+### [sinkhorn attention](./blog/sinkhorn.qmd)
+
 ## October 2026
 
 ### [the muon optimizer](./blog/muon.qmd)
