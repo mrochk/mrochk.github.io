@@ -12,7 +12,7 @@ Sources:
 
 Let's start by explaining what the Sinkhorn algorithm is, and what problem does it solve. 
 
-If you search online, you'll find two common descriptions of this algorithm, the first is that it solves the problem of *entropy regularized optimal transport*, the second is that *it convert any positive matrix to a doubly stochastic matrix*.
+If you search online, you'll find two common descriptions of this algorithm, the first is that it solves the problem of *entropy regularized optimal transport*, the second is that *it converts any positive matrix to a doubly stochastic matrix*.
 
 Let's focus on the first one, and we will see that the second description is just a special case.
 
@@ -258,15 +258,17 @@ with kernel $\mathbf{K} = \exp(- \mathbf{C} / \epsilon)$.
 
 Since $\mathbf{K}$ is known is advance, we need a procedure to solve for $\mathbf{u} \in \mathbb{R}^m$ and $\mathbf{v} \in \mathbb{R}^n$, so $m+n$ unknowns instead of $m\cdot n$.
 
-Now assume without loss of generality that $\mathbf{u}$ is known, how could we solve for $\mathbf{P}$?
+Now assume that $\mathbf{v}$ is known, how could we solve for $\mathbf{u}$?
 
-If we use our constraints that rows and columns have to sum to supply $\mathbf{x}$ and demand $\mathbf{y}$ we can use
+If we use the constraint that rows have to sum to $\mathbf{x}$ we can write
 $$
-u_i \sum_{j=1}^n K_{ij}v_j = x_i \implies \mathbf{u} = \mathbf{x} \oslash (\mathbf{K}\mathbf{v}),
+u_i \sum_{j=1}^n K_{ij}v_j = x_i \quad \implies \quad \mathbf{u} = \mathbf{x} \oslash (\mathbf{K}\mathbf{v}),
 $$
 where $\oslash$ denotes the elementwise division.
 
-With $\mathbf{u}$ known instead, can solve for $\mathbf{v}$ the same way. In other words, when one of the two vectors is given, solving for the other is easy.
+With $\mathbf{u}$ known instead, can solve for $\mathbf{v}$ the same way using $\mathbf{y}$.
+
+In other words, *when one of the two vectors is given, solving for the other is straightforward*.
 
 The Sinkhorn algorithm simply alternates these updates until convergence, in other words, (1) it assumes that either is given (2) solves for the other (3) repeats until convergence.
 
@@ -300,6 +302,29 @@ eps=5.0
  [2.64 3.36]]
 ```
 as $\epsilon$ increases, the plan becomes more and more "spread out", as we expected.
+
+This algorithm always converges if $\mathbf{K} > 0$ which is always the case if $\epsilon > 0$.
+
+Note that for numerical stability, computing $\log(\mathbf{P})$ is better
+
+```python
+def sinkhorn_stable(x, y, C, eps):
+    log_x, log_y = np.log(x), np.log(y)
+    log_K = -C / eps
+    log_v = np.zeros_like(log_y)
+    while not converged:
+        log_u = log_x - logsumexp(log_K + log_v, axis=1)
+        log_v = log_y - logsumexp(log_K + log_u[:, None], axis=0)
+    return log_u[:, None] + log_K + log_v[None, :] # log(P)
+```
+
+### Doubly Stochastic Matrices
+
+We can now briefly come back to what we were saying in the introduction, that the Sinkhorn algorithm converts any positive matrix to a doubly stochastic matrix.
+
+First, we now know that the input matrix being strictly positive is the condition that guarantees that Sinkhorn converges.
+
+Then, a doubly stochastic matrix is simply a matrix whose both rows and columns sum to 1. It is now easy to see that it is just the problem of optimal transport with $\mathbf{x = y = 1}$. A special case of the more general problem described above.
 
 ## TODO: Relation to thermodynamics
 
