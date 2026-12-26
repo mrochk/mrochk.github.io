@@ -2,21 +2,24 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Maxime Rochkoulets">
 
-<title>Sinkhorn Attention – Maxime Rochkoulets</title>
+<title>Optimal Transport and the Sinkhorn Algorithm – Maxime Rochkoulets</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -67,14 +70,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-fd889a6301c7a891485ff2931766d4aa.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d31a0c91b01e363be7b7a36e602e2c70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
@@ -92,7 +96,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -124,18 +128,18 @@ window.Quarto = {
 <link rel="stylesheet" href="../styles.css">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Maxime Rochkoulets</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -168,27 +172,36 @@ window.Quarto = {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-sinkhorn-algorithm-for-optimal-transport" id="toc-the-sinkhorn-algorithm-for-optimal-transport" class="nav-link active" data-scroll-target="#the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn algorithm (for optimal transport)</a>
+  <li><a href="#entropy-regularized-optimal-transport" id="toc-entropy-regularized-optimal-transport" class="nav-link active" data-scroll-target="#entropy-regularized-optimal-transport">Entropy-Regularized Optimal transport</a>
   <ul class="collapse">
   <li><a href="#optimal-transport" id="toc-optimal-transport" class="nav-link" data-scroll-target="#optimal-transport">Optimal transport</a></li>
   <li><a href="#entropy-regularization" id="toc-entropy-regularization" class="nav-link" data-scroll-target="#entropy-regularization">Entropy regularization</a></li>
-  <li><a href="#the-sinkhorn-algorithm" id="toc-the-sinkhorn-algorithm" class="nav-link" data-scroll-target="#the-sinkhorn-algorithm">The Sinkhorn algorithm</a></li>
   </ul></li>
-  <li><a href="#todo-relation-to-thermodynamics" id="toc-todo-relation-to-thermodynamics" class="nav-link" data-scroll-target="#todo-relation-to-thermodynamics">TODO: Relation to thermodynamics</a></li>
-  <li><a href="#todo-sinkhorn-attention" id="toc-todo-sinkhorn-attention" class="nav-link" data-scroll-target="#todo-sinkhorn-attention">TODO: Sinkhorn attention</a></li>
+  <li><a href="#the-sinkhorn-algorithm" id="toc-the-sinkhorn-algorithm" class="nav-link" data-scroll-target="#the-sinkhorn-algorithm">The Sinkhorn algorithm</a>
+  <ul class="collapse">
+  <li><a href="#doubly-stochastic-matrices" id="toc-doubly-stochastic-matrices" class="nav-link" data-scroll-target="#doubly-stochastic-matrices">Doubly Stochastic Matrices</a></li>
+  <li><a href="#convergence" id="toc-convergence" class="nav-link" data-scroll-target="#convergence">Convergence</a></li>
+  </ul></li>
+  <li><a href="#geometry-of-the-space-of-solutions" id="toc-geometry-of-the-space-of-solutions" class="nav-link" data-scroll-target="#geometry-of-the-space-of-solutions">Geometry of the Space of Solutions</a></li>
+  <li><a href="#fun-facts" id="toc-fun-facts" class="nav-link" data-scroll-target="#fun-facts">Fun Facts</a>
+  <ul class="collapse">
+  <li><a href="#relation-to-wasserstein-distance" id="toc-relation-to-wasserstein-distance" class="nav-link" data-scroll-target="#relation-to-wasserstein-distance">Relation to Wasserstein Distance</a></li>
+  <li><a href="#sinkhorn-attention" id="toc-sinkhorn-attention" class="nav-link" data-scroll-target="#sinkhorn-attention">Sinkhorn Attention</a></li>
+  <li><a href="#replacing-entropy-by-the-kl-divergence" id="toc-replacing-entropy-by-the-kl-divergence" class="nav-link" data-scroll-target="#replacing-entropy-by-the-kl-divergence">Replacing Entropy by the KL Divergence</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Sinkhorn Attention</h1>
+<h1 class="title">Optimal Transport and the Sinkhorn Algorithm</h1>
 </div>
 
 
@@ -213,13 +226,13 @@ window.Quarto = {
 
 <p>Sources:</p>
 <ul>
-<li><a href="https://arxiv.org/abs/2110.11773">https://arxiv.org/abs/2110.11773</a></li>
+<li><a href="https://arxiv.org/abs/1306.0895">https://arxiv.org/abs/1306.0895</a></li>
 </ul>
-<section id="the-sinkhorn-algorithm-for-optimal-transport" class="level2">
-<h2 class="anchored" data-anchor-id="the-sinkhorn-algorithm-for-optimal-transport">The Sinkhorn algorithm (for optimal transport)</h2>
-<p>Let’s start by explaining what the Sinkhorn algorithm is, and what problem does it solve.</p>
-<p>If you search online, you’ll find two common descriptions of this algorithm, the first is that it solves the problem of <em>entropy regularized optimal transport</em>, the second is that <em>it convert any positive matrix to a doubly stochastic matrix</em>.</p>
+<p>Let’s explain what the Sinkhorn algorithm is, and what problem it solves.</p>
+<p>If you search “sinkhorn algorithm” online, you’ll find two common descriptions, the first is that it solves the problem of <em>entropy regularized optimal transport</em>, the second is that <em>it converts any positive matrix to a doubly stochastic matrix</em>.</p>
 <p>Let’s focus on the first one, and we will see that the second description is just a special case.</p>
+<section id="entropy-regularized-optimal-transport" class="level2">
+<h2 class="anchored" data-anchor-id="entropy-regularized-optimal-transport">Entropy-Regularized Optimal transport</h2>
 <section id="optimal-transport" class="level3">
 <h3 class="anchored" data-anchor-id="optimal-transport">Optimal transport</h3>
 <p>Optimal transport is the problem of finding the most cost-efficient way of moving stuff given certain constraints.</p>
@@ -228,34 +241,29 @@ window.Quarto = {
 <p>Let’s put them into a vector <span class="math inline">\(\mathbf{x} = \begin{bmatrix} 4, 6 \end{bmatrix}^T\)</span> (the supply).</p>
 <p>We also have two destinations with demand 5 and 5, respectively.</p>
 <p>We also group them into a vector <span class="math inline">\(\mathbf{y} = \begin{bmatrix} 5, 5 \end{bmatrix}^T\)</span> (the demand).</p>
-<p>The final ingredient we need is a <em>cost matrix</em> <span class="math inline">\(\mathbf{C} \in \mathbb{R}^{2 \times 2}_{\geq 0}\)</span>, this is what tells us how much it costs to move one unit from A to B.</p>
-<p>For example assume <span class="math display">\[
+<p>The final ingredient we need is a <em>cost matrix</em> <span class="math inline">\(\mathbf{C} \in \mathbb{R}^{2 \times 2}_+\)</span>, this is what tells us how much it costs to move one unit from A to B.</p>
+<p>For example, consider <span class="math display">\[
 \mathbf{C} =
 \begin{bmatrix}
 1 &amp; 3\\
 2 &amp; 1
-\end{bmatrix}
+\end{bmatrix},
 \]</span> this means that moving one unit from start position 1 to destination 2 costs 3, because <span class="math inline">\(C_{1 2} = 3\)</span>.</p>
-<p>Optimal transport aims to find a transport <em>plan</em> <span class="math inline">\(\mathbf{P}\)</span> such that the total cost is minimized, and where <span class="math inline">\(P_{ij}\)</span> is th quantity we move from position <span class="math inline">\(i\)</span> to destination <span class="math inline">\(j\)</span>.</p>
+<p>Optimal transport aims to find a <em>transport plan</em> <span class="math inline">\(\mathbf{P}\)</span> such that the total cost is minimized, where <span class="math inline">\(P_{ij}\)</span> is the quantity we move from position <span class="math inline">\(i\)</span> to destination <span class="math inline">\(j\)</span>.</p>
 <p>To measure the total cost we can just simply multiply the cost of moving one unit from A <span class="math inline">\(\to\)</span> B by how many units we moved, so <span class="math display">\[
 \operatorname{cost}(\mathbf{C}, \mathbf{P}) = \sum_i\sum_j C_{ij}T_{ij}.
 \]</span></p>
-<p>Okay, we want to minimize this objective, but we need to put some constraints on <span class="math inline">\(\mathbf{P}\)</span>. What are they?</p>
-<p>Well first, we can not move negative quantities, so <span class="math inline">\(\mathbf{P} \geq 0\)</span> must hold.</p>
-<p>The second is that after we apply our transport plan, the destinations should have received the requested quantities (we assume that the problem is well-posed of course), so <span class="math display">\[P_{11} + P_{21} = y_1,\]</span> <span class="math display">\[P_{12} + P_{22} = y_2.\]</span></p>
-<p>More generally, we can write <span class="math display">\[
-\forall i: \sum_j P_{ji} = y_i.
-\]</span></p>
+<p>We want to minimize this objective, but first, we need to put some constraints on <span class="math inline">\(\mathbf{P}\)</span>. What are they?</p>
+<p>First, we can not move negative quantities, so <span class="math inline">\(\mathbf{P} \geq 0\)</span> must hold.</p>
+<p>The second is that after we apply our transport plan, the destinations should have received the requested quantities, so <span class="math display">\[P_{11} + P_{21} = y_1,\]</span> <span class="math display">\[P_{12} + P_{22} = y_2,\]</span> and more generally, we can write <span class="math display">\[\forall i: \sum_j P_{ji} = y_i.\]</span></p>
 <p>Finally, the <span class="math inline">\(i\)</span>-th starting point can not provide more than <span class="math inline">\(x_i\)</span> units, so we have <span class="math display">\[P_{11} + P_{12} \leq x_1,\]</span> <span class="math display">\[P_{21} + P_{22} \leq x_2.\]</span></p>
-<p>Here we will assume that supply = demand always holds, so we can simplify with strict equalities <span class="math display">\[
-\forall i: \sum_j P_{ij} = x_i.
-\]</span></p>
-<p>To summarize, we can write our optimization problem as <span class="math display">\[
+<p>We will assume that supply = demand holds, so we can simplify with strict equalities <span class="math display">\[\forall i: \sum_j P_{ij} = x_i.\]</span></p>
+<p>To summarize, we write our optimization problem as <span class="math display">\[
 \begin{gathered}
-\min_{\mathbf{P}} \; \operatorname{cost}(\mathbf{C}, \mathbf{P}) \quad \text{subject to} \\
-\mathbf{P} \geq 0,\\
-\forall i: \sum_j P_{ij} = x_i,\\
-\forall i: \sum_j P_{ji} = y_i.\\
+\min_{\mathbf{P}} \; \operatorname{cost}(\mathbf{C}, \mathbf{P}) \; \text{subject to} \\
+\mathbf{P} \geq 0, \qquad
+\forall i: \sum_j P_{ij} = x_i, \qquad
+\forall i: \sum_j P_{ji} = y_i.
 \end{gathered}
 \]</span></p>
 <p>For our simple example, the solution is <span class="math display">\[
@@ -298,19 +306,17 @@ p &amp; 4-p \\
 </center>
 <p>A step function—does not look very smooth right—and what is the optimal <span class="math inline">\(p\)</span> at <span class="math inline">\(c = 4\)</span>?</p>
 <p>Well <span class="math inline">\(p\)</span> can be anything (since it does not impact the cost) so there are infinitely many solutions.</p>
-<p>For the use-case we want to explore in this blog post (use this inside a neural network) this is quite inconvenient, because the derivative of a step function is not really nice (not at all) for gradient-based training.</p>
+<p>For the use-case I’m interested in—which is to use it inside a neural network—this is quite inconvenient, because the derivative of a step function is not (at all) nice for gradient-based training.</p>
 <p>What is an intuitive value that we would expect <span class="math inline">\(p\)</span> to take when <span class="math inline">\(c=4\)</span>? Probably <span class="math display">\[
 p^*_{c=4} = \frac{1}{2} (p^*_{c &lt; 4} + p^*_{c &gt; 4}) = \frac{1}{2}(4 + 0) = 2,
 \]</span> and we will see that this is indeed what we will get with <em>entropy regularization</em>.</p>
-<p>It really is as simple as it sounds: add as regularization term the entropy of the plan.</p>
+<p>The idea is simply to add as regularization term the entropy of the plan.</p>
 <p>First we need to treat <span class="math inline">\(\mathbf{P}\)</span> as a distribution, so we normalize it by dividing by its total mass <span class="math display">\[
 \bar{\mathbf{P}} = \frac{\mathbf{P}}{\sum_{ij} P_{ij}},
-\]</span> and <span class="math inline">\(\bar{P}_{ij}\)</span> should be read as the joint probability <span class="math inline">\(\mathbb{P}(\text{start at } i \land \text{ end at } j)\)</span>.</p>
+\]</span> where <span class="math inline">\(\bar{P}_{ij}\)</span> should be read as the joint probability <span class="math inline">\(\mathbb{P}(\text{start at } i \land \text{ end at } j)\)</span>.</p>
 <p>From now on we will just assume that <span class="math inline">\(\mathbf{P}\)</span> is always normalized.</p>
-<p>The entropy is computed as <span class="math display">\[
-H[\mathbf{P}] = -\sum_{ij} P_{ij} \cdot \log(P_{ij}).
-\]</span></p>
-<p>We will add this term in our objective, but let’s first get some intuition about what kind of plans it will reward or penalize. Let’s compute it for our optimal plan (<span class="math inline">\(p=4\)</span>) and for <span class="math inline">\(p=2\)</span>.</p>
+<p>The entropy is computed as <span class="math display">\[H[\mathbf{P}] = -\sum_{ij} P_{ij} \cdot \log(P_{ij}).\]</span></p>
+<p>We will add this term in our objective, but let’s first get some intuition about what kind of plans it will reward or penalize. Let’s compute it for our optimal plan <span class="math inline">\(p=4\)</span> and for <span class="math inline">\(p=2\)</span>.</p>
 <p>For <span class="math inline">\(\mathbf{P}^* = \mathbf{P}_{p=4}\)</span> we have <span class="math display">\[
 H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 \]</span> and for <span class="math inline">\(\mathbf{P}_{p=2}\)</span> <span class="math display">\[
@@ -320,7 +326,7 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 3 &amp; 3\\
 \end{bmatrix} \quad \text{and} \quad H[\mathbf{P}_{p=2}] \approx 1.37.
 \]</span></p>
-<p>The reason the second plan has a higher entropy is that it is more “spread out”. So it less optimal but more dense.</p>
+<p>The reason the second plan has a higher entropy is that it is more “spread out”. So it less optimal, but more <em>dense</em>.</p>
 <p>If we rewrite our objective as <span class="math display">\[
 \min_{\mathbf{P}} \;\; \operatorname{cost}(\mathbf{C}, \mathbf{P}) - \epsilon H[\mathbf{P}] \quad \text{subject to ...},
 \]</span> we see that <span class="math inline">\(\epsilon \in \mathbb{R}_{\geq 0}\)</span> controls the tradeoff between optimal-but-sparse/suboptimal-but-dense.</p>
@@ -346,41 +352,47 @@ H[\mathbf{P}_{p=4}] = -0.4\log(0.4) - 0.1\log(0.1) - 0.5\log(0.5) \approx 0.94,
 <img src="../images/reg.png" width="60%">
 </center>
 <p>Seems like it worked well.</p>
-<p>Let us summarize what our entropy-regularized problem now looks like.</p>
-<p>Note that we can remove the <span class="math inline">\(\mathbf{P} \geq 0\)</span> constraint because of the log, we also assume that the plan is normalized, so for <span class="math inline">\(m\)</span> starting points and <span class="math inline">\(n\)</span> arrivals we have <span class="math display">\[
+<p>Let’s summarize what our entropy-regularized problem looks like.</p>
+<p>Note that we can remove the <span class="math inline">\(\mathbf{P} \geq 0\)</span> constraint because of the <span class="math inline">\(\log\)</span>.</p>
+<p>We also assume that the plan is normalized, such that for <span class="math inline">\(m\)</span> starting points and <span class="math inline">\(n\)</span> destinations we have <span class="math display">\[
 \begin{gathered}
 \min_{\mathbf{P} \in [0, 1]^{m \times n}} \; \sum_{ij}{C_{ij} \cdot P_{ij}} + \epsilon \sum_{ij}{P_{ij} \cdot \log(P_{ij})}\\
-\text{subject to} \quad \forall i: \sum_j P_{ij} = x_i \quad \forall i: \sum_j P_{ji} = y_i.
+\text{subject to} \quad \forall i: \sum_j^m P_{ij} = x_i \quad \forall i: \sum_j^n P_{ji} = y_i.
 \end{gathered}
-\]</span> where the vectors <span class="math inline">\(\mathbf{x}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> are now also normalized.</p>
+\]</span> where the vectors <span class="math inline">\(\mathbf{x}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> are now also normalized (similar to how we normalized <span class="math inline">\(\mathbf{P}\)</span>).</p>
 </section>
-<section id="the-sinkhorn-algorithm" class="level3">
-<h3 class="anchored" data-anchor-id="the-sinkhorn-algorithm">The Sinkhorn algorithm</h3>
-<p>How do we solve the problem above? Well it does look very suited for Lagrange multipliers, and this is indeed what we’ll use.</p>
+</section>
+<section id="the-sinkhorn-algorithm" class="level2">
+<h2 class="anchored" data-anchor-id="the-sinkhorn-algorithm">The Sinkhorn algorithm</h2>
+<p>How do we solve the problem above?</p>
+<p>Well, it does look very suited for Lagrange multipliers, and this is indeed what we will use.</p>
 <p>Writing the Lagrangian is straightforward <span class="math display">\[
 \begin{gathered}
-\mathcal{L} = \sum_{ij}{C_{ij}\cdot P_{ij}} + \epsilon\sum_{ij}{P_{ij}\cdot \log(P_{ij})} - \sum_{i=1}^m{f_i\left(\sum_{j=1}^n{P_{ij}} - x_i\right)} - \sum_{j=1}^n{g_j\left(\sum_{i=1}^m{P_{ij}} - y_i\right)}
+\mathcal{L} = \sum_{ij}{C_{ij}\cdot P_{ij}} + \epsilon\sum_{ij}{P_{ij}\cdot \log P_{ij} } - \sum_{i=1}^m{f_i\left(\sum_{j=1}^n{P_{ij}} - x_i\right)} - \sum_{j=1}^n{g_j\left(\sum_{i=1}^m{P_{ij}} - y_i\right)}
 \end{gathered}
 \]</span> we differentiate and solve with respect to one <span class="math inline">\(P_{ij}\)</span> <span class="math display">\[
 \begin{gathered}
-\frac{\partial\mathcal{L}}{\partial P_{ij}} = C_{ij} + \epsilon \cdot \log(P_{ij}) + \epsilon - f_i - g_j = 0\\
-\log(P_{ij}) = f_i/\epsilon + g_j/\epsilon - C_{ij} / \epsilon - 1
+\frac{\partial\mathcal{L}}{\partial P_{ij}} = C_{ij} + \epsilon \cdot \log P_{ij}  + \epsilon - f_i - g_j = 0\\
+\log P_{ij}  = f_i/\epsilon + g_j/\epsilon - C_{ij} / \epsilon - 1
 \end{gathered}
 \]</span> to simplify the final formula we write <span class="math display">\[
-\log(P_{ij}) = (f_i/\epsilon - 1/2) - C_{ij} / \epsilon + (g_j/\epsilon - 1/2)
+\log P_{ij}  = (f_i/\epsilon - 1/2) - C_{ij} / \epsilon + (g_j/\epsilon - 1/2)
 \]</span> giving us <span class="math display">\[
 P_{ij} = \exp(f_i/\epsilon - 1/2) \exp(-C_{ij} / \epsilon) \exp(g_j/\epsilon - 1/2).
 \]</span></p>
 <p>This means that <span class="math inline">\(\mathbf{P}\)</span> is of the form <span class="math display">\[
 \mathbf{P} = \operatorname{diag}(u_1 \dots u_i \dots u_m) \cdot \mathbf{K} \cdot \operatorname{diag}(v_1 \dots v_j \dots v_n)
 \]</span> with kernel <span class="math inline">\(\mathbf{K} = \exp(- \mathbf{C} / \epsilon)\)</span>.</p>
-<p>Since <span class="math inline">\(\mathbf{K}\)</span> is known is advance, we need a procedure to solve for <span class="math inline">\(\mathbf{u} \in \mathbb{R}^m\)</span> and <span class="math inline">\(\mathbf{v} \in \mathbb{R}^n\)</span>, so <span class="math inline">\(m+n\)</span> unknowns instead of <span class="math inline">\(m\cdot n\)</span>.</p>
-<p>Now assume without loss of generality that <span class="math inline">\(\mathbf{u}\)</span> is known, how could we solve for <span class="math inline">\(\mathbf{P}\)</span>?</p>
-<p>If we use our constraints that rows and columns have to sum to supply <span class="math inline">\(\mathbf{x}\)</span> and demand <span class="math inline">\(\mathbf{y}\)</span> we can use <span class="math display">\[
-u_i \sum_{j=1}^n K_{ij}v_j = x_i \implies \mathbf{u} = \mathbf{x} \oslash (\mathbf{K}\mathbf{v}),
+<p>Since <span class="math inline">\(\mathbf{K}\)</span> is given, we need to solve for <span class="math inline">\(\mathbf{u} \in \mathbb{R}^m\)</span> and <span class="math inline">\(\mathbf{v} \in \mathbb{R}^n\)</span>.</p>
+<p>So <span class="math inline">\(m+n\)</span> unknowns instead of <span class="math inline">\(m\cdot n\)</span>.</p>
+<p>Now assume that <span class="math inline">\(\mathbf{v}\)</span> is known, how could we solve for <span class="math inline">\(\mathbf{u}\)</span>?</p>
+<p>If we use the constraint that rows have to sum to <span class="math inline">\(\mathbf{x}\)</span> we can write <span class="math display">\[
+u_i \sum_{j=1}^n K_{ij}v_j = x_i \quad \implies \quad \mathbf{u} = \mathbf{x} \oslash (\mathbf{K}\mathbf{v}),
 \]</span> where <span class="math inline">\(\oslash\)</span> denotes the elementwise division.</p>
-<p>With <span class="math inline">\(\mathbf{u}\)</span> known instead, can solve for <span class="math inline">\(\mathbf{v}\)</span> the same way. In other words, when one of the two vectors is given, solving for the other is easy.</p>
-<p>The Sinkhorn algorithm simply alternates these updates until convergence, in other words, (1) it assumes that either is given (2) solves for the other (3) repeats until convergence.</p>
+<p>With <span class="math inline">\(\mathbf{u}\)</span> known instead, can solve for <span class="math inline">\(\mathbf{v}\)</span> the same way using <span class="math inline">\(\mathbf{y}\)</span>.</p>
+<p>In other words, <em>when one of the two vectors is given, solving for the other is straightforward</em>.</p>
+<p>The Sinkhorn algorithm simply alternates these updates until convergence.</p>
+<p>In other words (1) it assumes that either is given (2) solves for the other (3) repeats until convergence.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sinkhorn(x, y, C, eps):</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    K <span class="op">=</span> np.exp(<span class="op">-</span>C <span class="op">/</span> eps)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> np.ones_like(y)</span>
@@ -405,16 +417,60 @@ eps=1.0
 eps=5.0
  [[2.36 1.64]
  [2.64 3.36]]</code></pre>
-<p>as <span class="math inline">\(\epsilon\)</span> increases, the plan becomes more and more “spread out”, as we expected.</p>
+<p>observe that as <span class="math inline">\(\epsilon\)</span> increases, the plan becomes more and more “spread out” as we expected.</p>
+<p>Note that for numerical stability, computing <span class="math inline">\(\log \mathbf{P}\)</span> is better</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sinkhorn_stable(x, y, C, eps):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    log_x, log_y <span class="op">=</span> np.log(x), np.log(y)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    log_K <span class="op">=</span> <span class="op">-</span>C <span class="op">/</span> eps</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    log_v <span class="op">=</span> np.zeros_like(log_y)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="kw">not</span> converged:</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        log_u <span class="op">=</span> log_x <span class="op">-</span> logsumexp(log_K <span class="op">+</span> log_v, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        log_v <span class="op">=</span> log_y <span class="op">-</span> logsumexp(log_K <span class="op">+</span> log_u[:, <span class="va">None</span>], axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log_u[:, <span class="va">None</span>] <span class="op">+</span> log_K <span class="op">+</span> log_v[<span class="va">None</span>, :] <span class="co"># log(P)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="doubly-stochastic-matrices" class="level3">
+<h3 class="anchored" data-anchor-id="doubly-stochastic-matrices">Doubly Stochastic Matrices</h3>
+<p>We may now come back to what we were saying in the introduction, that the Sinkhorn algorithm can be used to convert any positive matrix to a doubly stochastic matrix.</p>
+<p>A doubly stochastic matrix is simply a matrix whose both rows and columns sum to 1.</p>
+<p>It is easy to see that it is just the problem of optimal transport with <span class="math inline">\(\mathbf{x = y = 1}_d\)</span>, with <span class="math inline">\(\epsilon\)</span> controlling how close to truly doubly-stochastic the matrix really gets.</p>
+</section>
+<section id="convergence" class="level3">
+<h3 class="anchored" data-anchor-id="convergence">Convergence</h3>
+<p>The simple case is when the problem is well posed (supply = demand) and the kernel <span class="math inline">\(\mathbf{K}\)</span> is strictly positive. Then, the Sinkhorn algorithm is guaranteed to converge to the unique solution, and <span class="math inline">\(\mathbf{u}, \mathbf{v}\)</span> converge to finite positive vectors.</p>
+<p>When <span class="math inline">\(\mathbf{K}\)</span> contains a zero, it forces a zero in <span class="math inline">\(\mathbf{P}\)</span> since <span class="math inline">\(P_{ij} = u_i K_{ij} v_j\)</span>. A zero in <span class="math inline">\(\mathbf{K}\)</span> means that this route is forbidden.</p>
+<p>In that case, <span class="math inline">\(\mathbf{P}\)</span> converges and <span class="math inline">\(\mathbf{u}, \mathbf{v}\)</span> are finite if and only if <span class="math inline">\(\mathbf{K}\)</span> has <em>total support</em>.</p>
+<p>Total support means that there exists a valid plan that is positive on exactly the entries <span class="math inline">\(K_{ij} &gt; 0\)</span>, in other words, there exists a valid plan that uses <em>every</em> non-forbidden road (puts positive mass on each one).</p>
 </section>
 </section>
-<section id="todo-relation-to-thermodynamics" class="level2">
-<h2 class="anchored" data-anchor-id="todo-relation-to-thermodynamics">TODO: Relation to thermodynamics</h2>
+<section id="geometry-of-the-space-of-solutions" class="level2">
+<h2 class="anchored" data-anchor-id="geometry-of-the-space-of-solutions">Geometry of the Space of Solutions</h2>
+<p>TODO</p>
 </section>
-<section id="todo-sinkhorn-attention" class="level2">
-<h2 class="anchored" data-anchor-id="todo-sinkhorn-attention">TODO: Sinkhorn attention</h2>
+<section id="fun-facts" class="level2">
+<h2 class="anchored" data-anchor-id="fun-facts">Fun Facts</h2>
+<section id="relation-to-wasserstein-distance" class="level3">
+<h3 class="anchored" data-anchor-id="relation-to-wasserstein-distance">Relation to Wasserstein Distance</h3>
+<p>Entropy-regularized optimal transport can be interpreted as a distance called <em>Sinkhorn distance</em>, which is in fact a smooth approximation of the Wasserstein distance that is fast to compute.</p>
+<p>The Wasserstein distance measures how different are two probability distributions, by calculating how much “work” is needed to transform one into the other.</p>
+<p>It is the optimal transport problem we described above (with <span class="math inline">\(\epsilon=0\)</span>), with <span class="math inline">\(\mathbf{x}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> the two distributions, and it becomes the Sinkhorn distance whenever <span class="math inline">\(\epsilon &gt; 0\)</span>.</p>
+<p>Strictly speaking it is not a metric because <span class="math inline">\(d_{\text{sinkhorn}}(\mathbf{x}, \mathbf{x}) &gt; 0\)</span> if <span class="math inline">\(\epsilon &gt; 0\)</span>.</p>
+</section>
+<section id="sinkhorn-attention" class="level3">
+<h3 class="anchored" data-anchor-id="sinkhorn-attention">Sinkhorn Attention</h3>
+<p>The Sinkhorn algorithm has been used inside Transformers to create a doubly-stochastic attention mechanism.</p>
+</section>
+<section id="replacing-entropy-by-the-kl-divergence" class="level3">
+<h3 class="anchored" data-anchor-id="replacing-entropy-by-the-kl-divergence">Replacing Entropy by the KL Divergence</h3>
+<p>We can replace the entropy term by the Kullback-Leibler divergence of <span class="math inline">\(\mathbf{P}\)</span> and the joint distribution given by the outer product of the marginals as follows <span class="math display">\[
+\begin{gathered}
+\min_{\mathbf{P} \in [0, 1]^{m \times n}} \; \sum_{ij}{C_{ij} \cdot P_{ij}} + \epsilon \operatorname{KL}(\mathbf{P} \; \Vert \; \mathbf{xy}^T) \\
+\text{subject to } \dots,
+\end{gathered}
+\]</span> the reason this works is that we can write <span class="math display">\[
+\operatorname{KL}(\mathbf{P} \; \Vert \; \mathbf{xy}^T) = \sum_{ij} P_{ij} \log \frac{P_{ij}}{x_iy_j} = - H[\mathbf{P}] + H[\mathbf{x}] + H[\mathbf{y}],
+\]</span> and the two last terms are constants which do not impact the minimizer.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -496,7 +552,8 @@ eps=5.0
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -505,8 +562,69 @@ eps=5.0
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -520,6 +638,7 @@ eps=5.0
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -682,44 +801,54 @@ eps=5.0
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -817,6 +946,9 @@ eps=5.0
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 
