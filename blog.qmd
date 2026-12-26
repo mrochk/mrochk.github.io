@@ -6,7 +6,7 @@ title: "Blog (AI-Free Writing)"
 
 ## December 2026
 
-### [sinkhorn attention](./blog/sinkhorn.qmd)
+### [optimal transport and the sinkhorn algorithm](./blog/sinkhorn.qmd)
 
 ## October 2026
 
