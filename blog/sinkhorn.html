@@ -8,7 +8,7 @@
 
 <meta name="author" content="Maxime Rochkoulets">
 
-<title>Optimal Transport and the Sinkhorn Algorithm – Maxime Rochkoulets</title>
+<title>Optimal transport and the Sinkhorn algorithm – Maxime Rochkoulets</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -177,7 +177,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Optimal Transport and the Sinkhorn Algorithm</h1>
+<h1 class="title">Optimal transport and the Sinkhorn algorithm</h1>
 </div>
 
 
@@ -208,7 +208,7 @@ window.Quarto = {
 <p>If you search “sinkhorn algorithm” online, you’ll find two common descriptions, the first is that it solves the problem of <em>entropy regularized optimal transport</em>, the second is that <em>it converts any positive matrix to a doubly stochastic matrix</em>.</p>
 <p>Let’s focus on the first one, and we will see that the second description is just a special case.</p>
 <section id="entropy-regularized-optimal-transport" class="level2">
-<h2 class="anchored" data-anchor-id="entropy-regularized-optimal-transport">Entropy-Regularized Optimal transport</h2>
+<h2 class="anchored" data-anchor-id="entropy-regularized-optimal-transport">Entropy-regularized optimal transport</h2>
 <section id="optimal-transport" class="level3">
 <h3 class="anchored" data-anchor-id="optimal-transport">Optimal transport</h3>
 <p>Optimal transport is the problem of finding the most cost-efficient way of moving stuff given certain constraints.</p>
@@ -404,7 +404,7 @@ eps=5.0
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        log_v <span class="op">=</span> log_y <span class="op">-</span> logsumexp(log_K <span class="op">+</span> log_u[:, <span class="va">None</span>], axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log_u[:, <span class="va">None</span>] <span class="op">+</span> log_K <span class="op">+</span> log_v[<span class="va">None</span>, :] <span class="co"># log(P)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="doubly-stochastic-matrices" class="level3">
-<h3 class="anchored" data-anchor-id="doubly-stochastic-matrices">Doubly Stochastic Matrices</h3>
+<h3 class="anchored" data-anchor-id="doubly-stochastic-matrices">Doubly stochastic matrices</h3>
 <p>We may now come back to what we were saying in the introduction, that the Sinkhorn algorithm can be used to convert any positive matrix to a doubly stochastic matrix.</p>
 <p>A doubly stochastic matrix is simply a matrix whose both rows and columns sum to 1.</p>
 <p>It is easy to see that it is just the problem of optimal transport with <span class="math inline">\(\mathbf{x = y = 1}_d\)</span>, with <span class="math inline">\(\epsilon\)</span> controlling how close to truly doubly-stochastic the matrix really gets.</p>
@@ -417,25 +417,25 @@ eps=5.0
 <p>Total support means that there exists a valid plan that is positive on exactly the entries <span class="math inline">\(K_{ij} &gt; 0\)</span>, in other words, there exists a valid plan that uses <em>every</em> non-forbidden road (puts positive mass on each one).</p>
 </section>
 </section>
-<section id="geometry-of-the-space-of-solutions" class="level2">
-<h2 class="anchored" data-anchor-id="geometry-of-the-space-of-solutions">Geometry of the Space of Solutions</h2>
+<section id="the-transportation-polytope" class="level2">
+<h2 class="anchored" data-anchor-id="the-transportation-polytope">The transportation polytope</h2>
 <p>TODO</p>
 </section>
 <section id="fun-facts" class="level2">
-<h2 class="anchored" data-anchor-id="fun-facts">Fun Facts</h2>
+<h2 class="anchored" data-anchor-id="fun-facts">Fun facts</h2>
 <section id="relation-to-wasserstein-distance" class="level3">
-<h3 class="anchored" data-anchor-id="relation-to-wasserstein-distance">Relation to Wasserstein Distance</h3>
+<h3 class="anchored" data-anchor-id="relation-to-wasserstein-distance">Relation to Wasserstein distance</h3>
 <p>Entropy-regularized optimal transport can be interpreted as a distance called <em>Sinkhorn distance</em>, which is in fact a smooth approximation of the Wasserstein distance that is fast to compute.</p>
 <p>The Wasserstein distance measures how different are two probability distributions, by calculating how much “work” is needed to transform one into the other.</p>
 <p>It is the optimal transport problem we described above (with <span class="math inline">\(\epsilon=0\)</span>), with <span class="math inline">\(\mathbf{x}\)</span> and <span class="math inline">\(\mathbf{y}\)</span> the two distributions, and it becomes the Sinkhorn distance whenever <span class="math inline">\(\epsilon &gt; 0\)</span>.</p>
 <p>Strictly speaking it is not a metric because <span class="math inline">\(d_{\text{sinkhorn}}(\mathbf{x}, \mathbf{x}) &gt; 0\)</span> if <span class="math inline">\(\epsilon &gt; 0\)</span>.</p>
 </section>
 <section id="sinkhorn-attention" class="level3">
-<h3 class="anchored" data-anchor-id="sinkhorn-attention">Sinkhorn Attention</h3>
+<h3 class="anchored" data-anchor-id="sinkhorn-attention">Sinkhorn attention</h3>
 <p>The Sinkhorn algorithm has been used inside Transformers to create a doubly-stochastic attention mechanism.</p>
 </section>
 <section id="replacing-entropy-by-the-kl-divergence" class="level3">
-<h3 class="anchored" data-anchor-id="replacing-entropy-by-the-kl-divergence">Replacing Entropy by the KL Divergence</h3>
+<h3 class="anchored" data-anchor-id="replacing-entropy-by-the-kl-divergence">Replacing entropy by the KL divergence</h3>
 <p>We can replace the entropy term by the Kullback-Leibler divergence of <span class="math inline">\(\mathbf{P}\)</span> and the joint distribution given by the outer product of the marginals as follows <span class="math display">\[
 \begin{gathered}
 \min_{\mathbf{P} \in [0, 1]^{m \times n}} \; \sum_{ij}{C_{ij} \cdot P_{ij}} + \epsilon \operatorname{KL}(\mathbf{P} \; \Vert \; \mathbf{xy}^T) \\
